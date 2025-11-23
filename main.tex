@@ -1,0 +1,292 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[hyperref]{naaclhlt2019}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{graphicx}
+
+\usepackage{url}
+
+\aclfinalcopy 
+
+\title{Medical Ontology Integration for Contextualized SOAP Note Synthesis
+}
+
+\author{Dhanush Ravuri \\
+  {\tt dravuri@umass.edu} \\\And
+  Naveen Jarpla \\
+  {\tt njarpla@umass.edu} \\\And
+  Sreehitha R Narayana \\
+  {\tt snarayana@umass.edu} \\}
+  
+% \setlength\textwidth{16.0cm}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Electronic Health Records (EHRs) are integral to modern healthcare, enabling standardized documentation of patient encounters and continuity of care. A large portion of this documentation takes the form of SOAP notes, a structured clinical narratives having the \textbf{S}ubjective, \textbf{O}bjective, \textbf{A}ssessment, and \textbf{P}lan components of a doctor consultation. Despite their vital role, SOAP notes are largely manually produced which is time-consuming and can have a huge impact on the amount of time clinicians could potentially spend on face-face interaction and other tasks. Multiple researches have shown that physicians spend an average of two to three hours per day on documentation tasks. Manual entry is not only time-consuming but also prone to errors, potentially affecting the accuracy and consistency of clinical documentation.\\  
+
+
+
+Recent advances in Large Language Models (LLMs)  have shown promise in automating SOAP note generation from doctor–patient dialogues. However, most of these models often lack domain-specific medical knowledge, which results in factual inconsistencies, hallucinations, and missing important  details, especially within the Assessment and Plan sections which require clinical reasoning rather than high level summarization.\\
+
+An emerging solution lies in integrating structured medical knowledge graphs such as UMLS(Unified Medical Language System) and SNOMED CT into the note-generation. Knowledge graphs encode relationships between diseases, symptoms, and treatments, offering  more structured context that can bound LLM outputs in verified medical semantics. Combining these graphs with dialogue derived text enables factual, coherent, and contextually faithful medical notes inline with clinical documentation standards. \\
+
+Our research therefore addresses a meaningful gap between language generation and structured clinical knowledge integration, offering both theoretical insight and high clinical relevance. Automating high quality note generation not only reduces physician burnout but also contributes to safer, more accurate patient records ultimately enhancing decision-making in healthcare delivery.
+
+\section*{Research Questions}
+
+This study will investigate the following core questions:
+
+\begin{itemize}
+    \item Can medical dialogues be effectively transformed into structured SOAP notes using large language models (LLMs)?
+    \item How does the inclusion of a medical knowledge graph improve factuality, coherence, and completeness in generated notes?
+    \item What are the common error patterns in baseline LLM-generated SOAP notes, and how can structured knowledge reduce these errors?
+\end{itemize}
+
+
+\section{Related work}
+
+% Check out papers at ACL / EMNLP / NAACL / TACL (archived in the ACL anthology \url{https://www.aclweb.org/anthology}). Make sure to properly cite them. You can cite a paper parenthetically like this~\cite{andrew2007scalable} or use the citation as a proper noun, as in ``\newcite{borsch2011} show that...'' If you're not familiar with LaTeX, you'll have to add entries to \emph{yourbib.bib} to get them to show up when you cite them. 
+% Have others worked on this idea or related ideas? Clearly describe the some of these approaches, along with their pros and cons. Connect your project to those papers. You need to have \textbf{at least five citations} to related papers here. 
+Automated generation of structured clinical documentation, particularly SOAP notes, is emerging as a key research topic in medical natural language processing and clinical summarization. The process involves translating multi-turn doctor-patient conversations into short, clinically valid narratives that follow standard medical documentation forms. Recent advances in big language models have prompted researchers to investigate their potential for producing coherent and contextually relevant SOAP notes using encoder-decoder transformer topologies and retrieval-augmented generation (RAG) methods.\\
+
+Building upon these advances, \newcite{leong2025genaiframeworkmedical} proposed MediNotes, a generative AI framework for automatic SOAP note generation based on doctor-patient conversations. Their system used a transformer-based LLM to record conversational turns and provide structured SOAP outputs, while integrating a lightweight retrieval component to retrieve further clinical context. The model exhibited high syntactic coherence and sectional structure, suggesting that pre-trained sequence-to-sequence models can accurately capture discourse semantics. However, MediNotes relied mostly on unstructured text retrieval and lacked clear medical ontological knowledge, resulting in factual errors and the occasional creation of wrong or unsubstantiated diagnoses. Our project addresses this gap by integrating structured medical knowledge graphs to enhance factual grounding and clinical accuracy.\\
+
+
+Addressing structural coherence from a different angle, \newcite{krishna-etal-2021-generating} developed SOAP notes generation from doctor-patient conversations using Modular Summarization Techniques.  Their system divided the summary work into extractive and abstractive steps: it first collected key utterances per SOAP section, clustered semantically related utterances, and then created concise phrases for each cluster with an abstractive model.  This modular strategy increased factual consistency and coherence over end-to-end abstractive models, and expert evaluation revealed superior alignment with the desired SOAP structure.  However, the system still relied mostly on surface-level utterance grouping and did not employ precise medical ontologies, allowing for factual gaps in clinical reasoning.\\
+
+To improve the structural and semantic alignment of generated notes, \newcite{li2025improvingclinicalnotegeneration} introduced the CliniKnote dataset, which pairs multi-turn clinical dialogues with fully annotated SOAP notes. They proposed the K-SOAP format, augmenting traditional SOAP notes with a keyword section to facilitate quicker information retrieval. To improve data quality, their pipeline integrates clinical Named Entity Recognition (NER) and Relation Extraction (RE), allowing automatic alignment of conversation utterances with structured note sections. This approach effectively reduces manual annotation effort and enhances the semantic structure of generated notes. However, it still relies on surface-level entity and relation extraction without explicitly leveraging structured medical knowledge graphs, which can limit the factual grounding and clinical accuracy of the outputs. \\
+
+
+Integrating medical knowledge graphs with big language models has shown great promise in increasing the accuracy and comprehension of clinical documentation, especially for diagnosis prediction.  Recent research(\newcite{Gao_2025}) shows that structured knowledge from resources such as the Unified Medical Language System(UMLS) can be obtained, evaluated based on patient context, and then included into model prompts to produce more factual and clinically appropriate outputs.  This method improves diagnostic reasoning and decreases hallucinations, but its success is dependent on the quality of the knowledge graph and the complexity of prompt engineering.\\
+
+While these studies focus on improving factual correctness and semantic structure, a parallel line of research emphasizes evaluation frameworks for assessing the quality and factual accuracy of generated clinical notes. \newcite{abacha2023investigationevaluationmetricsautomated} provided an extensive set including lexical metrics (ROUGE-L, BLEU, METEOR), embedding-based semantic similarity (BERTScore, MoverScore) and knowledge-grounded measures, including UMLS-based entity and relation alignment and a clinical application of FactCC to detect factual errors. Their findings revealed that traditional summarization metrics such as ROUGE or BLEU correlate weakly with expert clinical assessments, while knowledge-grounded and ontology- and entity-aware metrics  offer a more faithful evaluation of factual completeness and diagnostic validity. The study also highlighted that no single metric suffices for comprehensive evaluation, advocating for hybrid metric frameworks. Drawing on these insights, we can better inform the design of our evaluation pipeline and ensure that the generated clinical documentation aligns with both linguistic quality and domain-specific clinical correctness.\\
+
+\section{Your approach}
+
+\subsection*{Overview}
+Our approach is to propose a hybrid framework for automatic SOAP note generation that integrates large language models (LLMs) with medical knowledge graphs (KGs). The system aims to transform doctor–patient dialogues into structured clinical notes while improving the factual accuracy and coherence of generated text.\\ 
+
+A standard pretrained LLM will serve as the baseline. We then fine-tune the model on dialogue–note pairs, and further extend it by incorporating graph-derived medical concepts and relations from the UMLS and SNOMED CT. We will compare these three models, the base LLM, the fine-tuned LLM, and the fine-tuned LLM with knowledge graph augmentation, to evaluate the impact of structured medical knowledge on clinical note generation. This integration is designed to make the language model’s reasoning in clinically verified relational data, reducing hallucinations and imprecise associations common in purely generative systems. We will also explore further improvements to the knowledge graph augmented model by improving graph integration, using richer concept embeddings, and incorporating relation aware attention mechanisms.
+
+\subsection*{Data Preparation and Preprocessing}
+\begin{itemize}
+    \item We will use available dialogue–note datasets, in which each conversation will be segmented into doctor and patient turns, aligned with corresponding Subjective, Objective, Assessment, and Plan (SOAP) labels.  
+    \item We will identify medical entities and link to their corresponding UMLS Concept Unique Identifiers (CUIs), enabling linkage with SNOMED CT and Disease Ontology subgraphs.  
+    \item The aligned dataset will include:  
+        \begin{enumerate}
+            \item Raw dialogue text
+            \item Extracted entities and their relations
+            \item Reference SOAP notes
+        \end{enumerate}
+\end{itemize}
+
+\subsection*{Model Architecture}
+
+\subsubsection*{Fine-Tuned Baselines}
+\begin{itemize}
+    \item Models such as \textbf{T5}, \textbf{BART}, and \textbf{BioGPT} will be fine-tuned on dialogue-to-note generation.
+    \item These models take only textual dialogue inputs and produce section-organized SOAP outputs.
+    \item Performance of these baselines will serve as a reference for evaluating knowledge-enhanced models.
+\end{itemize}
+
+\subsubsection*{Knowledge-Enhanced Generation}
+\begin{itemize}
+    \item Inspired by frameworks such as \textbf{DR.KNOWS}, structured knowledge from UMLS will be integrated into the model input.
+    \item Entities recognized during preprocessing will be expanded within a local subgraph of the KG, retrieving nodes and relations up to depth $n$ to capture relevant diagnostic, symptomatic, and pharmacologic associations.
+    \item Graph embeddings will be concatenated with dialogue embeddings before decoding. Alternatively, retrieved graph relations may be linearized as textual prompts (e.g., ``disease X is treated by drug Y'') to enrich model context.
+    \item Final output: a four-part SOAP note, structured and semantically grounded in retrieved knowledge.
+\end{itemize}
+
+\subsection*{Evaluation Plan}
+\begin{itemize}
+    \item \textbf{Quantitative Metrics:} ROUGE, BLEU, BERTScore, and Factuality Consistency Score to measure lexical and semantic overlap with reference notes.
+    \item \textbf{Qualitative Assessment:} A large language model will evaluate a  subset of generated notes for accuracy, completeness, and clinical validity using automated assessment criteria derived from clinical standards.
+
+\end{itemize}
+
+\subsection*{Baseline Algorithms}
+
+% \textbf{Trivial Baselines:}
+% \begin{itemize}
+%     \item Template Baseline: Directly copy key sentences from dialogue to SOAP sections.
+%     \item Keyword Baseline: Include all detected medical entities without contextual reasoning.
+%     \item Most Frequent Diagnosis Baseline: Fill Assessment section with the most frequent diagnosis.
+% \end{itemize}
+
+% \textbf{Established NLP Baselines:}
+\begin{itemize}
+    \item T5-base: Sequence-to-sequence generation on raw dialogues.
+    \item BioGPT: Domain-specific model trained on biomedical corpora, without external knowledge integration.
+    \item BART: Generative seq2seq model widely used for summarization tasks, fine-tuned on the dialogue-to-note task.
+\end{itemize}
+
+% \subsection*{Methodological Novelty}
+% This project's novelty lies in its method for in-
+% tegrating structured knowledge into the generation
+% process. Unlike prior approaches that rely on unstructured text retrieval or single-fact lookups, our framework grounds the language model in a rich, clinically relevant context. We achieve this by extracting a local subgraph from UMLS, capturing entities and their semantic relations up to a specified depth. This clinically informed context is then integrated into the model by either enriching the input with graph embeddings or linearizing the relational facts into the prompt. This approach aims to improve the factual consistency and internal coherence between SOAP sections, particularly the
+% Assessment and Plan, by providing a structured
+% foundation for clinical reasoning.
+
+% \subsection*{Project Timeline}
+% Given an eight-week timeline:
+% \begin{itemize}
+%     \item Weeks 1--2: Data preparation and entity alignment
+%     \item Weeks 3--5: Model fine-tuning and knowledge graph integration
+%     \item Weeks 6--7: Evaluation and expert validation
+%     \item Week 8: Analysis and report writing
+% \end{itemize}
+
+
+
+% \subsection{Schedule}
+% Team \& cadence: All members collaborate on every subtask; weekly syncs + project demo (end of Week 8).
+% % \begin{enumerate}
+% %     \item Weeks 1–2 — Data \& preprocessing
+% %     \item Weeks 3–5 — Models \& knowledge integration
+% %     \item Weeks 6–7 — Evaluation \& error analysis
+% %     \item Week 8 — Finalize
+% % \end{enumerate}
+
+% \usepackage{enumitem} % Add this in your preamble
+
+\subsection{Schedule}
+
+\begin{enumerate}
+    \item Data Acquisition and Preprocessing (2 weeks)  
+    \begin{itemize}
+        \item Collect publicly available datasets (MIMIC-III, MediSOAP, MTS-Dialogue).  
+        \item Clean and segment medical dialogues; Extract medical entities and link to UMLS. 
+    \end{itemize}
+
+    \item Baseline Model Fine-Tuning (2 weeks)
+    \begin{itemize}
+        \item Fine-tune standard LLMs on raw dialogue-to-note tasks.  
+        \item Establish baseline performance metrics (BLEU, ROUGE, BERTScore).
+    \end{itemize}
+
+    \item Knowledge Graph Integration (2 weeks)
+    \begin{itemize}
+        \item Extract subgraphs for dialogue entities from UMLS and SNOMED CT, embed the graph information, and augment model inputs.
+        \item Experiment with graph embedding or linearized KG prompt strategies   
+    \end{itemize}
+
+    \item Evaluation and Error Analysis (1 week) 
+    \begin{itemize}
+        \item Run quantitative evaluation (ROUGE, BERTScore, factuality) and analyze errors like hallucinations, missing info, and incoherence.
+    \end{itemize}
+
+    \item Final Write-up and Presentation Preparation (1 week)  
+    \begin{itemize}
+        \item Consolidate results, methods, discussion, and future work into the final report, prepare slides or demo if needed.
+    \end{itemize}
+\end{enumerate}
+
+
+
+
+\section{Data}
+
+
+
+
+In our project, the primary text data will comprise doctor–patient dialogues paired with their associated SOAP notes, sourced from publicly available and popularly used clinical datasets. Specifically:
+
+\begin{itemize}
+
+\item \textbf{MIMIC-III/IV Clinical Database:}  
+MIMIC-III is a huge collection of de-identified clinical notes and some dialogue transcripts. Although it predominantly contains clinical notes, prior research has harnessed this dataset to align dialogues with structured SOAP annotations making it one of the excellent resource for supervised learning of dialogue-to-note generation. Access is granted through registered user accounts after completing a data use agreement, ensuring ethical and secure handling.
+
+\item \textbf{MediSOAP Dataset:} MediSOAP is a benchmark dataset which is designed specifically for SOAP note generation from medical conversations. It contains doctor–patient interactions and structured SOAP notes that is designed for research purposes. The dataset includes entity-level annotations and alignment with medical coding systems like UMLS, facilitating graph-based knowledge integration. This dataset is publicly accessible and has been adopted in recent state-of-the-art studies, confirming its appropriateness.
+
+ \item \textbf{MTS-Dialogue Dataset:} 
+This corpus comprises multi-turn clinical dialogue samples which are annotated with SOAP note sections and biomedical entities. It is well suited for evaluating how accurately models parse conversational context and map it to structured documentation formats.
+
+\item \textbf{ACI-Bench:} ACI-Bench (Ambient Clinical Intelligence Benchmark) is a dataset designed for evaluating AI-assisted note generation from full doctor–patient conversations. It contains synthetic, role-played encounter dialogues paired with corresponding clinical notes. Despite its limited size, ACI-Bench serves as an important benchmark for assessing the generalization and accuracy of dialogue-to-note generation models.
+
+\end{itemize}
+To enhance medical entity extraction and alignment, external tools such as MetaMap and scispaCy will be employed. These systems annotate biomedical concepts by mapping free-text spans to standardized terminologies like UMLS CUIs, enabling high-quality linking of dialogue text to knowledge graph nodes. 
+
+Together, these data sources provide a robust and accessible foundation to support the research questions offering rich text aligned with clinical knowledge and realistic documentation standards necessary to train, test, and validate LLM-based knowledge-enhanced SOAP note generation systems.
+
+
+
+\section{Tools}
+
+For this project, a combination of popular NLP and machine learning libraries will be used to ensure efficient data preprocessing, model training, and evaluation.
+
+\subsection*{Preprocessing and Medical Entity Recognition}
+To obtain linguistically clean and medically aligned text, structured knowledge will be extracted and fed into the LLM and knowledge graph.
+
+\begin{itemize}
+    \item \textbf{scispaCy:} We will use the \texttt{scispaCy} library, which provides robust NLP pipelines and pretrained models designed for processing biomedical and clinical text. It enables tokenization, part-of-speech tagging, and mapping of medical terms to UMLS Concept Unique Identifiers (CUIs), which are essential for linking dialogue text to knowledge graph nodes.
+
+    \item \textbf{MetaMap:} This tool will complement \texttt{scispaCy} by providing high-accuracy medical concept extraction and normalization against the UMLS, which is important for entity linking in dialogues.
+\end{itemize}
+
+\subsection*{Model Training and Fine-tuning}
+\begin{itemize}
+    \item \textbf{Hugging Face Transformers:} This library offers pretrained LLMs such as \texttt{T5}, and \texttt{BART}, \texttt{BioGPT}, with flexible APIs for fine-tuning on domain-specific data. It will be leveraged for both baseline and knowledge graph-enhanced models.
+
+    \item \textbf{PyTorch:} As the underlying deep learning framework, \texttt{PyTorch} provides the flexibility to customize model architectures, particularly for integrating graph-based representations with LLM inputs.
+
+    \item \textbf{DGL (Deep Graph Library)} or \textbf{PyTorch Geometric:} Depending on the chosen approach for graph integration, one of these graph neural network libraries will be used to represent and embed portions of medical knowledge graphs such as \texttt{UMLS} and \texttt{SNOMED CT} efficiently.
+\end{itemize}
+
+\subsection*{Computational Resources}
+\begin{itemize}
+    \item \textbf{Google Colab Pro} 
+\end{itemize}
+
+\subsection*{Additional Considerations}
+\begin{itemize}
+    \item No crowdsourcing is planned since all datasets used are publicly available and already annotated.
+\end{itemize}
+
+% \bigskip
+% These combinations of libraries and resources will be used for raw dialogues to high-quality SOAP note generation while enabling efficient experimentation with both baseline and knowledge-graph approaches.
+
+
+\section{AI Disclosure}
+\begin{itemize}
+    \item Did you use any AI assistance to complete this proposal? If so, please also specify what AI you used.
+    \begin{itemize}
+        \item Yes, ChatGPT
+    \end{itemize}
+\end{itemize}
+
+\noindent\textit{If you answered yes to the above question, please complete the following as well:}
+
+\begin{itemize}
+    \item  If you used a large language model to assist you, please paste *all* of the prompts that you used below. Add a separate bullet for each prompt, and specify which part of the proposal is associated with which prompt.
+    \begin{itemize}
+        \item Can you help me design a schedule of
+8 weeks times for my project
+allocating good amount of time to
+each of the tasks of data preprocessing,
+running and finetuning the model, anal-
+ysis and report writing
+        \item Help me summarise the following pa-
+pers stating the possible pros or cons of
+the project wrt to the abstract of my NLP
+project proposal
+        \item Help me understand what tools would
+be needed in integrating knowledge graph in soap note generation
+    \end{itemize}
+    \item \textbf{Free response:} For each section or paragraph for which you used assistance, describe your overall experience with the AI. How helpful was it? Did it just directly give you a good output, or did you have to edit it? Was its output ever obviously wrong or irrelevant? Did you use it to generate new text, check your own ideas, or rewrite text?
+    \begin{itemize}
+        \item your response here
+    \end{itemize}
+\end{itemize}
+
+\vspace{-0.7cm}
+
+\bibliographystyle{apalike}
+\footnotesize
+\bibliography{yourbib}
+
+
+\end{document}

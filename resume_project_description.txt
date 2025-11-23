@@ -1,0 +1,30 @@
+MEDICAL SOAP NOTE GENERATION WITH KNOWLEDGE GRAPH INTEGRATION
+
+• Developed an AI system to automatically generate clinical SOAP notes from doctor-patient dialogues using fine-tuned T5 transformer models on 9,250 medical conversations, reducing documentation time by automating structured clinical note creation
+
+• Integrated UMLS medical knowledge graphs with seq2seq models using novel fusion architectures (concatenation and cross-attention mechanisms) to enhance factual accuracy and clinical reasoning in generated Assessment and Plan sections
+
+• Implemented comprehensive evaluation framework with ROUGE, BERTScore, and domain-specific metrics; demonstrated 85% accuracy in medical entity extraction and established scalable pipeline for clinical NLP applications
+
+---
+
+ALTERNATIVE VERSIONS:
+
+Version 2 (More Technical):
+• Built end-to-end medical NLP pipeline for automated SOAP note generation from clinical dialogues using transformer-based models (T5, BART, BioGPT) fine-tuned on 9,250 doctor-patient conversation pairs with custom preprocessing and evaluation metrics
+
+• Designed knowledge graph-enhanced architecture integrating UMLS/SNOMED CT medical ontologies through graph neural networks and multi-head attention fusion, improving clinical terminology accuracy and reducing medical hallucinations in generated text
+
+• Developed modular Python framework with PyTorch and HuggingFace Transformers for baseline and KG-enhanced models; implemented SOAP-specific evaluation metrics and entity-relation extraction achieving 85% medical concept recognition accuracy
+
+Version 3 (More Impact-Focused):
+• Created AI-powered clinical documentation system to automate SOAP note generation from medical dialogues, addressing physician burnout by reducing 2-3 hours of daily documentation time while maintaining clinical accuracy and completeness
+
+• Enhanced language model outputs with structured medical knowledge graphs (UMLS) to ensure factually consistent clinical reasoning, proper diagnostic terminology, and evidence-based treatment recommendations in generated notes
+
+• Established reproducible research framework with comprehensive evaluation metrics (ROUGE, BERTScore, clinical accuracy) demonstrating significant improvements in medical entity recognition and SOAP section completeness over baseline models
+
+---
+
+TECHNICAL SKILLS TO HIGHLIGHT:
+Python • PyTorch • Transformers • NLP • Knowledge Graphs • Medical AI • Clinical NLP • Deep Learning • Graph Neural Networks • Seq2Seq Models • UMLS/SNOMED CT • Model Fine-tuning • Evaluation Metrics

@@ -1,0 +1,79 @@
+# Model Configuration for SOAP Note Generation
+
+# Baseline Models
+baseline_models:
+  t5:
+    model_name: "t5-base"
+    max_length: 512
+    learning_rate: 5e-5
+    batch_size: 8
+    num_epochs: 3
+    
+  biogpt:
+    model_name: "microsoft/biogpt"
+    max_length: 512
+    learning_rate: 3e-5
+    batch_size: 4  # Smaller batch for larger model
+    num_epochs: 3
+    
+  bart:
+    model_name: "facebook/bart-base"
+    max_length: 512
+    learning_rate: 5e-5
+    batch_size: 8
+    num_epochs: 3
+
+# Clinical Models (if available)
+clinical_models:
+  clinical_t5:
+    model_name: "clinical-t5-base"  # Update if available
+    max_length: 512
+    learning_rate: 3e-5
+    batch_size: 8
+    num_epochs: 3
+
+# Knowledge Graph Enhanced Models
+kg_enhanced:
+  t5_umls:
+    base_model: "t5-base"
+    kg_source: "umls"
+    graph_embedding_dim: 128
+    max_graph_nodes: 50
+    
+  biogpt_snomed:
+    base_model: "microsoft/biogpt"
+    kg_source: "snomed_ct"
+    graph_embedding_dim: 128
+    max_graph_nodes: 50
+
+# Training Configuration
+training:
+  output_dir: "results"
+  logging_steps: 100
+  eval_steps: 500
+  save_steps: 1000
+  warmup_steps: 500
+  weight_decay: 0.01
+  fp16: true
+  dataloader_num_workers: 4
+  
+# Data Configuration
+data:
+  train_split: 0.7
+  val_split: 0.1
+  test_split: 0.2
+  max_dialogue_length: 512
+  max_soap_length: 256
+  
+# Evaluation Configuration
+evaluation:
+  metrics:
+    - "rouge"
+    - "bleu" 
+    - "bert_score"
+    - "soap_specific"
+  
+  rouge_types:
+    - "rouge1"
+    - "rouge2"
+    - "rougeL"

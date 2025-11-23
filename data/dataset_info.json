@@ -1,0 +1,27 @@
+{
+  "total_examples": 9250,
+  "avg_dialogue_length": 414.9083243243243,
+  "avg_soap_length": 4.0,
+  "section_stats": {
+    "subjective": {
+      "avg_length": 0.0,
+      "max_length": 0,
+      "min_length": 0
+    },
+    "objective": {
+      "avg_length": 0.0,
+      "max_length": 0,
+      "min_length": 0
+    },
+    "assessment": {
+      "avg_length": 0.0,
+      "max_length": 0,
+      "min_length": 0
+    },
+    "plan": {
+      "avg_length": 0.0,
+      "max_length": 0,
+      "min_length": 0
+    }
+  }
+}
